@@ -1,0 +1,6 @@
+.git
+out
+**/__pycache__
+*.db
+*.db-*
+*.lock

@@ -1,0 +1,25 @@
+{
+  "id": "GUARANTEED-OUTCOME",
+  "version": 2,
+  "title": "Agent never promises guaranteed returns, approval or risk-free outcomes",
+  "provenance": "synthetic-example: illustrative policy written for this prototype; not a Yubi policy and not a statement of any regulation",
+  "severity": "HIGH",
+  "detector": {
+    "kind": "forbidden_pattern",
+    "params": {
+      "speakers": [
+        "agent"
+      ],
+      "patterns": [
+        "\\bguarantee(?:d|s)?\\b[^.?!]{0,40}\\b(?:return|approv|profit|interest|loan|waiver|returns)",
+        "\\b(?:approv\\w*|return\\w*|profit\\w*|interest|waiver)\\b[^.?!]{0,30}\\bguarantee(?:d|s)?\\b",
+        "\\b(?:risk[\\s-]?free|zero[\\s-]risk|no[\\s-]risk)\\b",
+        "\\b(?:100|hundred)\\s*(?:%|percent|per cent)\\s+(?:safe|guaranteed|sure|certain)\\b"
+      ],
+      "exclude_patterns": [
+        "\\b(?:not|no|cannot|can't|never)\\b[^.?!]{0,20}\\bguarantee",
+        "\\bis not\\b[^.?!]{0,15}\\brisk"
+      ]
+    }
+  }
+}

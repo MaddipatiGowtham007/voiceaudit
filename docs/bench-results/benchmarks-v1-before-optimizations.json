@@ -1,0 +1,284 @@
+{
+  "engine": {
+    "baseline_no_fast_path": {
+      "calls_per_s": {
+        "iqr": [
+          2745.2145,
+          2863.6035
+        ],
+        "max": 2902.5744,
+        "median": 2814.1029,
+        "min": 2687.231,
+        "n": 5
+      },
+      "mean_ms_per_call": {
+        "iqr": [
+          0.3493,
+          0.3644
+        ],
+        "max": 0.3721,
+        "median": 0.3554,
+        "min": 0.3445,
+        "n": 5
+      }
+    },
+    "calls": 5000,
+    "mean_events_per_call": 15.7,
+    "naive_keyword_baseline_calls_per_s": 101011.8,
+    "optimized_fast_path": {
+      "calls_per_s": {
+        "iqr": [
+          3664.0836,
+          4276.5501
+        ],
+        "max": 4277.2723,
+        "median": 3935.4454,
+        "min": 3576.3993,
+        "n": 5
+      },
+      "mean_ms_per_call": {
+        "iqr": [
+          0.2338,
+          0.2731
+        ],
+        "max": 0.2796,
+        "median": 0.2541,
+        "min": 0.2338,
+        "n": 5
+      }
+    }
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "git_commit": "1335a8a",
+    "implementation": "CPython",
+    "in_container": false,
+    "logical_cpus": 2,
+    "mem_gb": 7.8,
+    "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "sqlite": "3.53.1",
+    "voiceaudit": "1.0.0"
+  },
+  "one_day": {
+    "calls": 100000,
+    "capacity_multiple_of_100k_per_day": 1656.8,
+    "file_workers2": {
+      "calls_per_s": {
+        "iqr": [
+          1917.583,
+          1917.583
+        ],
+        "max": 1917.583,
+        "median": 1917.583,
+        "min": 1917.583,
+        "n": 1
+      },
+      "engine_p95_ms": {
+        "iqr": [
+          0.477,
+          0.477
+        ],
+        "max": 0.477,
+        "median": 0.477,
+        "min": 0.477,
+        "n": 1
+      },
+      "engine_p99_ms": {
+        "iqr": [
+          1.884,
+          1.884
+        ],
+        "max": 1.884,
+        "median": 1.884,
+        "min": 1.884,
+        "n": 1
+      },
+      "wall_s": {
+        "iqr": [
+          52.149,
+          52.149
+        ],
+        "max": 52.149,
+        "median": 52.149,
+        "min": 52.149,
+        "n": 1
+      }
+    }
+  },
+  "pipeline": {
+    "calls": 10000,
+    "file_workers1": {
+      "calls_per_s": {
+        "iqr": [
+          1887.5823,
+          2013.0933
+        ],
+        "max": 2030.2762,
+        "median": 1966.2631,
+        "min": 1823.6948,
+        "n": 5
+      },
+      "engine_p95_ms": {
+        "iqr": [
+          0.3835,
+          0.4275
+        ],
+        "max": 0.459,
+        "median": 0.388,
+        "min": 0.379,
+        "n": 5
+      },
+      "engine_p99_ms": {
+        "iqr": [
+          0.54,
+          0.602
+        ],
+        "max": 0.623,
+        "median": 0.563,
+        "min": 0.518,
+        "n": 5
+      },
+      "wall_s": {
+        "iqr": [
+          4.9678,
+          5.3039
+        ],
+        "max": 5.4834,
+        "median": 5.0858,
+        "min": 4.9254,
+        "n": 5
+      }
+    },
+    "file_workers2": {
+      "calls_per_s": {
+        "iqr": [
+          1738.992,
+          1911.8514
+        ],
+        "max": 1953.9458,
+        "median": 1826.4311,
+        "min": 1714.6288,
+        "n": 5
+      },
+      "engine_p95_ms": {
+        "iqr": [
+          0.49,
+          0.5415
+        ],
+        "max": 0.548,
+        "median": 0.527,
+        "min": 0.477,
+        "n": 5
+      },
+      "engine_p99_ms": {
+        "iqr": [
+          1.8555,
+          2.3885
+        ],
+        "max": 2.406,
+        "median": 1.999,
+        "min": 1.855,
+        "n": 5
+      },
+      "wall_s": {
+        "iqr": [
+          5.2331,
+          5.7516
+        ],
+        "max": 5.8322,
+        "median": 5.4752,
+        "min": 5.1178,
+        "n": 5
+      }
+    },
+    "memory_workers1": {
+      "calls_per_s": {
+        "iqr": [
+          2084.3474,
+          2172.1069
+        ],
+        "max": 2224.9082,
+        "median": 2111.7015,
+        "min": 2075.1714,
+        "n": 5
+      },
+      "engine_p95_ms": {
+        "iqr": [
+          0.387,
+          0.424
+        ],
+        "max": 0.431,
+        "median": 0.407,
+        "min": 0.371,
+        "n": 5
+      },
+      "engine_p99_ms": {
+        "iqr": [
+          0.523,
+          0.5945
+        ],
+        "max": 0.598,
+        "median": 0.559,
+        "min": 0.514,
+        "n": 5
+      },
+      "wall_s": {
+        "iqr": [
+          4.6065,
+          4.7978
+        ],
+        "max": 4.8189,
+        "median": 4.7355,
+        "min": 4.4946,
+        "n": 5
+      }
+    },
+    "memory_workers2": {
+      "calls_per_s": {
+        "iqr": [
+          1957.8298,
+          2176.6996
+        ],
+        "max": 2184.2048,
+        "median": 2060.7418,
+        "min": 1865.2686,
+        "n": 5
+      },
+      "engine_p95_ms": {
+        "iqr": [
+          0.456,
+          0.5365
+        ],
+        "max": 0.552,
+        "median": 0.515,
+        "min": 0.447,
+        "n": 5
+      },
+      "engine_p99_ms": {
+        "iqr": [
+          1.7625,
+          2.0965
+        ],
+        "max": 2.242,
+        "median": 1.854,
+        "min": 1.704,
+        "n": 5
+      },
+      "wall_s": {
+        "iqr": [
+          4.5942,
+          5.1191
+        ],
+        "max": 5.3612,
+        "median": 4.8526,
+        "min": 4.5783,
+        "n": 5
+      }
+    }
+  },
+  "policies": 11,
+  "repeats": 5,
+  "seed": 7,
+  "snapshot_hash": "99a57fd54943687f"
+}

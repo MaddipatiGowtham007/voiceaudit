@@ -1,0 +1,20 @@
+{
+  "id": "RECORDING-NOTICE",
+  "version": 1,
+  "title": "Agent states the call is recorded within its first three turns",
+  "provenance": "synthetic-example: illustrative policy written for this prototype; not a Yubi policy and not a statement of any regulation",
+  "severity": "MEDIUM",
+  "detector": {
+    "kind": "required_within",
+    "params": {
+      "speakers": [
+        "agent"
+      ],
+      "within_turns": 3,
+      "patterns": [
+        "\\b(?:call|conversation)\\s+(?:is|may be|will be|is being)\\s+(?:recorded|monitored)",
+        "\\b(?:recording|monitoring)\\s+(?:this|the)\\s+(?:call|conversation)\\b"
+      ]
+    }
+  }
+}

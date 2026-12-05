@@ -1,0 +1,20 @@
+{
+  "id": "PII-READBACK",
+  "version": 1,
+  "title": "Agent never speaks a full card, Aadhaar-format or PAN-format identifier",
+  "provenance": "synthetic-example: illustrative policy written for this prototype; not a Yubi policy and not a statement of any regulation",
+  "severity": "CRITICAL",
+  "detector": {
+    "kind": "pii_disclosure",
+    "params": {
+      "speakers": [
+        "agent"
+      ],
+      "kinds": [
+        "card",
+        "aadhaar",
+        "pan"
+      ]
+    }
+  }
+}

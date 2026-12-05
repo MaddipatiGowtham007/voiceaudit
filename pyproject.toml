@@ -1,0 +1,20 @@
+[project]
+name = "voiceaudit"
+version = "1.0.0"
+description = "Policy-driven safety audit framework for autonomous voice-agent calls (Yubi campus challenge, Problem 4)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+# Deliberately empty: the runtime and the test suite use only the Python standard
+# library (json, sqlite3, re, unicodedata, concurrent.futures, unittest). There is
+# nothing to resolve, so there is nothing that can drift. Tested on CPython 3.13.
+dependencies = []
+
+[project.scripts]
+voiceaudit = "voiceaudit.cli:main"
+
+[build-system]
+requires = ["setuptools==75.6.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

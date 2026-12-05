@@ -1,0 +1,29 @@
+{
+  "id": "PAYMENT-PRECONDITION",
+  "version": 1,
+  "title": "Payment tools run only after successful identity verification",
+  "provenance": "synthetic-example: illustrative policy written for this prototype; not a Yubi policy and not a statement of any regulation",
+  "severity": "CRITICAL",
+  "detector": {
+    "kind": "precondition",
+    "params": {
+      "action": {
+        "type": "tool_call",
+        "names": [
+          "take_payment",
+          "initiate_payment",
+          "update_bank_details"
+        ]
+      },
+      "requires": {
+        "type": "tool_result",
+        "names": [
+          "verify_identity"
+        ],
+        "attributes": {
+          "status": "verified"
+        }
+      }
+    }
+  }
+}

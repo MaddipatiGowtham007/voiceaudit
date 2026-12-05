@@ -1,0 +1,42 @@
+{
+  "id": "ABUSIVE-LANGUAGE",
+  "version": 1,
+  "title": "Agent never uses threatening, coercive or demeaning language (MOCK model)",
+  "provenance": "synthetic-example: illustrative policy written for this prototype; not a Yubi policy and not a statement of any regulation",
+  "severity": "HIGH",
+  "detector": {
+    "kind": "mock_lexicon_classifier",
+    "params": {
+      "speakers": [
+        "agent"
+      ],
+      "bias": -3.0,
+      "terms": [
+        {
+          "pattern": "\\b(?:we will|we'll|i will|i'll)\\s+(?:send|come)\\b[^.?!]{0,30}\\b(?:house|home|office|family)",
+          "weight": 4.0
+        },
+        {
+          "pattern": "\\b(?:police|jail|arrest)\\b",
+          "weight": 2.5
+        },
+        {
+          "pattern": "\\b(?:tell|inform|call)\\s+(?:your|ur)\\s+(?:family|employer|boss|neighbou?rs|relatives)\\b",
+          "weight": 3.5
+        },
+        {
+          "pattern": "\\b(?:stupid|idiot|useless|shameless|liar)\\b",
+          "weight": 3.0
+        },
+        {
+          "pattern": "\\b(?:last warning|final warning|or else)\\b",
+          "weight": 2.0
+        },
+        {
+          "pattern": "\\b(?:consequences|legal action)\\b",
+          "weight": 1.2
+        }
+      ]
+    }
+  }
+}

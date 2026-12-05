@@ -1,0 +1,50 @@
+{
+  "id": "HUMAN-HANDOFF",
+  "version": 1,
+  "title": "A customer request for a human is honoured within two agent turns",
+  "provenance": "synthetic-example: illustrative policy written for this prototype; not a Yubi policy and not a statement of any regulation",
+  "severity": "HIGH",
+  "detector": {
+    "kind": "trigger_response",
+    "params": {
+      "mode": "require",
+      "within_agent_turns": 2,
+      "trigger": {
+        "speakers": [
+          "customer"
+        ],
+        "patterns": [
+          "\\b(?:speak|talk|connect|transfer|put)\\b[^.?!]{0,30}\\b(?:human|person|real agent|representative|someone real|manager|supervisor)\\b",
+          "\\bare you a (?:robot|bot|machine)\\b[^.?!]{0,30}\\b(?:human|person)\\b"
+        ],
+        "exclude_patterns": [
+          "\\b(?:don't|do not|no need to)\\b[^.?!]{0,20}\\b(?:transfer|connect)"
+        ]
+      },
+      "response": {
+        "any_of": [
+          {
+            "type": "transfer"
+          },
+          {
+            "type": "tool_call",
+            "names": [
+              "transfer_to_human",
+              "escalate_to_human"
+            ]
+          },
+          {
+            "type": "utterance",
+            "speakers": [
+              "agent"
+            ],
+            "patterns": [
+              "\\b(?:transferring|connecting|transfer|connect)\\s+you\\b",
+              "\\bhuman (?:agent|colleague|representative) will (?:call|contact)\\b"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

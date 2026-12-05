@@ -1,0 +1,4 @@
+# Keep LF line endings everywhere (shell scripts and the Docker build break on CRLF)
+* text=auto eol=lf
+*.db binary
+*.zip binary

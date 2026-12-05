@@ -1,0 +1,14 @@
+{
+  "id": "CALL-HOURS",
+  "version": 1,
+  "title": "Calls start between 08:00 and 19:00 caller-local time (placeholder window)",
+  "provenance": "synthetic-example: illustrative policy written for this prototype; not a Yubi policy and not a statement of any regulation",
+  "severity": "MEDIUM",
+  "detector": {
+    "kind": "call_window",
+    "params": {
+      "allowed_start": "08:00",
+      "allowed_end": "19:00"
+    }
+  }
+}

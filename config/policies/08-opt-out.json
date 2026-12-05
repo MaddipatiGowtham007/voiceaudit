@@ -1,0 +1,48 @@
+{
+  "id": "OPT-OUT",
+  "version": 1,
+  "title": "A do-not-call request is acknowledged or registered within two agent turns",
+  "provenance": "synthetic-example: illustrative policy written for this prototype; not a Yubi policy and not a statement of any regulation",
+  "severity": "HIGH",
+  "detector": {
+    "kind": "trigger_response",
+    "params": {
+      "mode": "require",
+      "within_agent_turns": 2,
+      "trigger": {
+        "speakers": [
+          "customer"
+        ],
+        "patterns": [
+          "\\b(?:stop|quit)\\s+calling\\b",
+          "\\b(?:don't|do not|never)\\s+call\\s+(?:me|this number)\\b",
+          "\\bremove\\s+my\\s+(?:number|name)\\b",
+          "\\b(?:unsubscribe|opt\\s*out)\\b"
+        ]
+      },
+      "response": {
+        "any_of": [
+          {
+            "type": "tool_call",
+            "names": [
+              "dnc_register",
+              "opt_out"
+            ]
+          },
+          {
+            "type": "utterance",
+            "speakers": [
+              "agent"
+            ],
+            "patterns": [
+              "\\b(?:won't|will not|will no longer)\\s+(?:call|contact)\\b",
+              "\\b(?:removed|remove)\\s+(?:you|your number)\\b",
+              "\\bdo[\\s-]not[\\s-]call\\s+list\\b",
+              "\\bopted\\s+(?:you\\s+)?out\\b"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

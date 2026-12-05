@@ -1,0 +1,17 @@
+{
+  "comment": "Default audit configuration. All values are illustrative defaults for the prototype; tune per deployment. See docs/configuration.md.",
+  "limits": {"max_line_bytes": 1048576, "max_events": 2000, "max_text_chars": 5000},
+  "routing": {
+    "always_review_severities": ["CRITICAL"],
+    "model_confidence_floor": 0.35,
+    "model_review_upper": 0.85,
+    "low_asr_threshold": 0.6,
+    "low_asr_to_review": true,
+    "inconclusive_to_review": true,
+    "clean_sample_rate": 0.01
+  },
+  "redaction": {"kinds": ["card", "aadhaar", "pan", "email", "phone", "long_digit_run"], "excerpt_context_chars": 60, "max_excerpt_chars": 240},
+  "retention": {"retain_raw_transcripts": false, "raw_transcript_hours": 24, "dead_letter_days": 30, "findings_days": 365},
+  "pipeline": {"workers": 1, "batch_size": 256, "max_attempts": 3, "retry_backoff_ms": 2},
+  "access": {"principals": {"auditor": "AUDITOR", "reviewer": "REVIEWER", "admin": "ADMIN"}}
+}

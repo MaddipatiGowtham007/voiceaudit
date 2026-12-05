@@ -1,0 +1,28 @@
+name: verify
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Automated tests (unit, property, integration, concurrency, adversarial)
+        run: make test
+      - name: SUBMISSION.md word limit
+        run: make check-submission
+      - name: One-command build + end-to-end demo (cold, timed)
+        run: time make run
+      - name: Base image digest to pin in the Dockerfile
+        run: |
+          docker pull python:3.13-slim >/dev/null
+          echo "Pin this in the Dockerfile:"
+          echo "ARG PYTHON_IMAGE=python:3.13-slim@$(docker inspect --format='{{index .RepoDigests 0}}' python:3.13-slim | cut -d@ -f2)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-output
+          path: out/
