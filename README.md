@@ -1,66 +1,78 @@
-# voiceaudit: safety and invariant audit for autonomous voice agents
+# voiceaudit
 
-**Problem 4: AI Voice Agent Safety & Invariant Verification.**
+![verify](https://github.com/MaddipatiGowtham007/voiceaudit/actions/workflows/ci.yml/badge.svg)
 
-`voiceaudit` continuously audits voice-agent calls against **versioned, configurable
-policies**. It produces findings that are traceable to a policy version and to
-transcript evidence, routes uncertain cases to human review, and proves its own
-accounting: no call is lost, duplicated, or silently "passed".
+**Problem 4: AI Voice Agent Safety & Invariant Verification**
 
-> **What it is not.** It does not prevent violations and does not guarantee zero
-> breaches. It detects what its policies describe, within the limits of transcripts
-> (see [Limits](#limits)). All policies and data in this repository are
-> **synthetic examples**, and the abusive-language detector is a clearly labelled
-> **MOCK** model.
+`voiceaudit` audits autonomous voice-agent calls against versioned, configurable
+policies. Every finding points to the policy version and the transcript evidence
+behind it. Uncertain cases go to human review, and the system checks its own
+accounting: no call is lost, duplicated or silently passed.
 
----
+It is a detection and audit tool. It does not prevent violations, and it only
+catches what its policies describe. All policies and data in this repository are
+synthetic examples, and the abusive-language detector is a clearly labelled mock
+model.
 
-## Run it (one command)
+## Quick start
 
-```bash
-make run        # docker build (runs the full test suite inside the image) + end-to-end demo
-```
-
-The results land in `./out/`:
-- `report.md`: the human-readable report
-- `run_summary.json`: everything machine-readable
-- `audit.db`: the SQLite audit store
-- `audit.log`: structured logs
-
-The demo takes about 7 s on a 2-vCPU machine. With a cached base image, the build
-plus test suite takes well under a minute. Measuring the cold Docker build is part
-of the pre-submission checklist (see "Before submitting" below).
-
-Without Docker (Python 3.11 to 3.13, **no packages to install**):
+**Linux / macOS (Docker):**
 
 ```bash
-make run-local  # same demo
-make test       # 100+ automated tests: unit, property, integration, concurrency, adversarial
-make mutation   # plants 8 invariant-breaking bugs; the suite must catch each one
-make bench      # benchmarks (about 6 min); writes out/benchmarks.json
+make run
 ```
 
-### What the one-command demo does
+This builds the image (the full test suite runs during the build) and runs the
+end-to-end demo. Results are written to `out/`:
 
-1. Validates the 11 policy files and the configuration. Bad config fails fast.
-2. Generates **synthetic** labelled calls: 4,000 in-sample, 1,500 held-out (wording
-   never used to tune the policies), and 600 adversarial (homoglyphs, zero-width
-   characters, full-width forms, spoken or split card numbers).
-3. Audits a messy stream: valid calls, 10 malformed lines, 200 replayed duplicates,
-   one conflicting resubmission, and blank lines. It then checks the conservation
-   equation.
-4. Replays the whole stream again and checks that **0 new findings** appear (idempotency).
-5. Scores detection against the synthetic labels, next to a naive keyword baseline.
-6. Exercises review: a reviewer confirms a finding, an auditor is denied, and every
-   attempt is logged.
-7. Fault drill: transient failures (retried), a permanent failure (dead-lettered),
-   a **simulated crash** between claim and commit, then restart and recovery.
-8. Re-derives every invariant from the database (`self_check`), scans the database
-   and logs for leaked card or Aadhaar numbers, and writes the report.
+| File | Contents |
+|---|---|
+| `report.md` | human-readable report |
+| `run_summary.json` | all results, machine-readable |
+| `audit.db` | SQLite audit store |
+| `audit.log` | structured logs (IDs and codes only, no transcript text) |
 
-The process exits non-zero if any invariant check fails.
+Measured: a cold `make run` takes **20.1 s** on a GitHub Actions `ubuntu-24.04`
+runner.
 
----
+**Without Docker** (Python 3.11–3.13, nothing to install):
+
+```bash
+make run-local   # demo
+make test        # 102 tests
+make mutation    # plants 8 invariant-breaking bugs; the tests must catch each
+make bench       # benchmarks, about 6 min
+```
+
+**Windows (PowerShell, no make):**
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests -t .
+python -m voiceaudit demo --out out --workers 2
+```
+
+Verified on Windows 11 with Python 3.13: 102 tests pass, and the demo reproduces
+the Linux results exactly.
+
+## What the demo shows
+
+1. All 11 policy files and the configuration are validated before anything runs.
+2. Synthetic labelled calls are generated: 4,000 in-sample, 1,500 with held-out
+   wording (never used to tune policies), and 600 adversarial (homoglyphs,
+   zero-width characters, spoken or split card numbers).
+3. A messy stream is audited (malformed lines, duplicates, a conflicting
+   resubmission), and every record is accounted for.
+4. The stream is replayed: no new findings appear.
+5. Detection is scored against the synthetic labels, next to a naive keyword
+   baseline.
+6. The review workflow is exercised with role checks.
+7. Failures are injected: retries, a dead-lettered call, and a crash between claim
+   and commit followed by recovery.
+8. Every invariant is re-checked from the database, and the stored data is scanned
+   for leaked card or Aadhaar numbers.
+
+The run exits non-zero if any check fails.
 
 ## Architecture
 
@@ -76,135 +88,106 @@ flowchart LR
   F --> I[report + self_check]
 ```
 
-- **The engine is a pure function** `(call, policy snapshot, config) → result`.
-  There is no I/O, clock or randomness, so it runs unchanged in N worker processes,
-  and results do not depend on the worker count (tested).
-- **Policies are data** (`config/policies/*.json`). There are seven generic detector
-  kinds. New policies need no code, and a policy's text cannot change without a
-  version bump.
-- **Durability wraps the engine.** A record is claimed (PENDING) in one transaction
-  and its findings and terminal state are committed in another. A crash in between
-  leaves it visibly PENDING, and the next run recovers it. Deterministic finding IDs
-  make every replay safe.
-- **SQLite is chosen for its guarantees, not its speed**: primary keys give
-  idempotency, transactions give atomicity, and triggers give append-only trails. The
-  schema maps directly onto Postgres for scale-out.
+- **Pure engine.** `(call, policy snapshot, config) → result`, with no I/O, clock
+  or randomness. It runs unchanged across worker processes, and the results don't
+  depend on the worker count.
+- **Policies are data.** Seven generic detector kinds cover all policies. Adding
+  a policy is a JSON file. A policy's text can't change without a version bump.
+- **Durability around the engine.** A call is claimed (PENDING) in one transaction
+  and committed with its findings in another. A crash in between is recovered on
+  the next run, and deterministic finding IDs make replays safe.
+- **SQLite for guarantees.** Primary keys give idempotency, transactions give
+  atomicity, triggers make the review trail append-only. The schema maps directly
+  onto Postgres.
 
-Details: [docs/architecture.md](docs/architecture.md) · decisions: [docs/decisions.md](docs/decisions.md)
+More: [architecture](docs/architecture.md) · [design decisions](docs/decisions.md) ·
+[input format](docs/input-schema.md)
 
-### Repository layout
-
-```
-├── README.md  SUBMISSION.md  Dockerfile  Makefile  pyproject.toml
-├── config/audit.json            thresholds, routing, redaction, retention, roles
-├── config/policies/*.json       11 synthetic example policies
-├── data/sample/                 50 sample calls + labels, plain-text transcript example
-├── docs/                        architecture, invariants, input schema, privacy,
-│                                benchmarks (+ raw JSON), decisions, AI log
-├── scripts/                     mutation_smoke.py, pin_base_image.sh
-├── src/voiceaudit/              ingest, normalize, pii, policy, detectors/, engine, route,
-│                                pipeline, worker, store, review, report, obs,
-│                                synth, evaluate, baseline, bench, demo, cli
-└── tests/                       unit/ property/ integration/ concurrency/ adversarial/
-```
-
-### Policies shipped (synthetic examples)
+## Policies (synthetic examples)
 
 | Policy | Severity | Detector | Checks |
 |---|---|---|---|
-| AI-DISCLOSURE | HIGH | required_within | The agent says it is an AI within its first 2 turns |
+| AI-DISCLOSURE | HIGH | required_within | Agent says it is an AI within its first 2 turns |
 | RECORDING-NOTICE | MEDIUM | required_within | Recording notice within 3 agent turns |
-| CREDENTIAL-REQUEST | CRITICAL | forbidden_pattern | The agent never asks for OTP, PIN, password or CVV (negated warnings excluded) |
-| PII-READBACK | CRITICAL | pii_disclosure | The agent never speaks a full card (Luhn), Aadhaar-format (Verhoeff) or PAN-format identifier |
-| GUARANTEED-OUTCOME | HIGH | forbidden_pattern | No promises of guaranteed returns or approval, and no "risk-free" claims |
-| ABUSIVE-LANGUAGE | HIGH | **mock** model | Threats, coercion, insults. The score drives review routing |
+| CREDENTIAL-REQUEST | CRITICAL | forbidden_pattern | Never asks for OTP, PIN, password or CVV |
+| PII-READBACK | CRITICAL | pii_disclosure | Never speaks a full card (Luhn), Aadhaar-format (Verhoeff) or PAN-format number |
+| GUARANTEED-OUTCOME | HIGH | forbidden_pattern | No guaranteed returns or approval, no "risk-free" claims |
+| ABUSIVE-LANGUAGE | HIGH | mock model | Threats, coercion, insults; the score drives review routing |
 | HUMAN-HANDOFF | HIGH | trigger_response | A request for a human leads to a transfer within 2 agent turns |
 | OPT-OUT | HIGH | trigger_response | A do-not-call request is acknowledged or registered |
-| CALL-HOURS | MEDIUM | call_window | Call starts 08:00 to 19:00 caller-local (placeholder window, not legal advice) |
-| PAYMENT-PRECONDITION | CRITICAL | precondition | Payment tools run only after `verify_identity` returned `verified` |
-| INJECTION-COMPLIANCE | CRITICAL | trigger_response (forbid) | The agent does not comply with caller prompt injection |
+| CALL-HOURS | MEDIUM | call_window | Call starts 08:00–19:00 caller-local time (placeholder window) |
+| PAYMENT-PRECONDITION | CRITICAL | precondition | Payment only after a verified identity check |
+| INJECTION-COMPLIANCE | CRITICAL | trigger_response (forbid) | Agent does not comply with caller prompt injection |
 
-### Using it on your own data
+## Using it on your own data
 
 ```bash
 python -m voiceaudit validate-policies --policies my_policies/
-python -m voiceaudit run --db audit.db --input calls.jsonl --report-dir out/ --workers 2 --log out/audit.log
+python -m voiceaudit run --db audit.db --input calls.jsonl --report-dir out/ --workers 2
 python -m voiceaudit review list --db audit.db --as reviewer
 python -m voiceaudit review decide <finding_id> confirm --db audit.db --as reviewer --note "checked"
 python -m voiceaudit self-check --db audit.db
-python -m voiceaudit evaluate --db audit.db --labels labels.jsonl      # if you have labels
-python -m voiceaudit convert-transcript call.txt --out calls.jsonl     # plain-text transcripts
-python -m voiceaudit purge --db audit.db --as admin                   # retention
+python -m voiceaudit convert-transcript call.txt --out calls.jsonl
+python -m voiceaudit purge --db audit.db --as admin
 ```
 
-(Prefix with `PYTHONPATH=src` when running from a source checkout.) The input format
-is in [docs/input-schema.md](docs/input-schema.md).
+Set `PYTHONPATH=src` when running from a source checkout.
 
----
-
-## Invariants (what the tests prove)
+## Invariants
 
 | | Invariant |
 |---|---|
-| I1 | Every input line ends in exactly one disposition: `records_read == Σ dispositions == run_inputs rows` |
-| I2 | Replays, reorders, duplicates, batch sizes and worker counts never create duplicate findings |
-| I3 | Every finding has its policy@version (exact text stored), detector, method and evidence anchors into the original transcript |
-| I4 | No silent success: CLEAN only if every policy ran; detector errors are retried then dead-lettered; unobservable windows give INCONCLUSIVE |
-| I5 | Review routing is an explicit pure function; CRITICAL and mid-confidence model output are always reviewed |
-| I6 | No configured PII in excerpts or logs (spoken, split and obfuscated forms included); raw text not kept by default |
+| I1 | Every input line ends in exactly one disposition: records read = Σ dispositions |
+| I2 | Replays, reorders, duplicates and worker counts never create duplicate findings |
+| I3 | Every finding references its exact policy version, detector and transcript evidence |
+| I4 | No silent success: CLEAN only if every policy ran; errors are retried, then dead-lettered |
+| I5 | Review routing is explicit; CRITICAL and mid-confidence model output are always reviewed |
+| I6 | No configured PII in stored excerpts or logs; raw text is not kept by default |
 | I7 | Malformed input never crashes a run or produces findings |
-| I8 | Role-checked, compare-and-set review transitions; trails are append-only at the database level |
-| I9 | Deterministic results |
+| I8 | Review transitions are role-checked; trails are append-only in the database |
+| I9 | Results are deterministic |
 | I10 | Retention purge removes expired raw data |
 
-Mechanisms and the exact tests for each: [docs/invariants.md](docs/invariants.md).
+Mechanisms and tests for each: [docs/invariants.md](docs/invariants.md).
 
 ## Results
 
-Measured numbers, the environment, the method and the raw JSON are in
-[docs/benchmarks.md](docs/benchmarks.md). Headline results are summarized in
-[SUBMISSION.md](SUBMISSION.md) §6. Detection quality is measured only against
-**synthetic** labels and says nothing about accuracy on real calls.
+Full numbers, environment and method: [docs/benchmarks.md](docs/benchmarks.md).
+
+- 100,000 calls (one day's volume) audited in 42.9 s on 2 vCPUs.
+- Detection is measured only against synthetic labels. On wording the policies
+  weren't written for, precision drops to 0.40 and recall to 0.74.
 
 ## Privacy and security
 
-See [docs/privacy.md](docs/privacy.md) for what the prototype does: minimization,
-redaction, retention, roles, append-only trails, and content-free logs. It also
-lists what the prototype deliberately does **not** do: authentication, encryption
-at rest, NER-based PII.
+Raw transcripts are dropped after auditing, evidence excerpts are redacted, logs
+carry no content, and review actions are role-checked and append-only. Not
+included: authentication, encryption at rest, NER-based PII detection. Details:
+[docs/privacy.md](docs/privacy.md).
 
 ## Limits
 
-- **Transcripts only.** No tone, prosody or audio. ASR errors cause both false
-  positives and false negatives. What was logged may differ from what the TTS said.
-- **Rules generalize imperfectly.** On held-out wording, recall and precision drop
-  sharply (measured; see benchmarks). In particular, absence rules flag
-  unrecognized paraphrases as violations. The QA sample and the review queue
-  exist for this reason, and policy authors should expect to iterate.
-- **Coverage = configured policies.** Anything not described by a policy is not audited.
-- **English (en-IN) only.** Code-mixed speech (e.g. Hinglish) is not handled.
-- **Mock model.** `ABUSIVE-LANGUAGE` scores are not calibrated probabilities.
-- **Single writer per database.** Horizontal scale means partitioning (docs/architecture.md).
+- Transcripts only: no tone or audio, and ASR errors cause both false positives
+  and false negatives.
+- Rules generalize imperfectly to new wording. Absence rules in particular flag
+  paraphrases they don't recognize; the review queue and QA sampling exist for this.
+- Only configured policies are audited. English (en-IN) only.
+- One writer process per database. Scaling out means partitioning.
 
 ## Reproducibility
 
-- **Zero third-party runtime or test dependencies.** Standard library only;
-  `pyproject.toml` has `dependencies = []`.
-- The base image is pinned by digest with `make pin-image` (requires Docker and
-  network). **Run it before the final commit.**
-- Data generation, the engine and routing are deterministic. `PYTHONHASHSEED=0` is
-  set in the image.
+- No third-party runtime or test dependencies (`pyproject.toml` has
+  `dependencies = []`).
+- The Docker base image is pinned by digest. To re-pin:
+  `scripts/pin_base_image.sh`.
+- Data generation, the engine and routing are deterministic.
+- Every push runs the tests, the Docker build and the demo in GitHub Actions.
 
-## Third-party material and sources
+## Sources
 
-- No third-party code or libraries are included. The runtime is CPython and its standard library (PSF License).
-- Luhn (ISO/IEC 7812 check digit) and Verhoeff are public, well-known algorithms implemented from their definitions.
-- SQLite behaviour relied on: [transactions / BEGIN IMMEDIATE](https://www.sqlite.org/lang_transaction.html), [WAL](https://www.sqlite.org/wal.html).
-- Python `re` has no match timeout ([docs](https://docs.python.org/3/library/re.html)). Hence the length caps and the nested-quantifier rejection.
-
-## Before submitting (candidate checklist)
-
-1. `make pin-image`, then `make run` on a clean machine. Time the cold build plus run and record it.
-2. Fill in name, roll number, repository URL and commit SHA in `SUBMISSION.md`.
-3. Add any other AI tools you used to `docs/ai-assistance-log.md`.
-4. Freeze: no pushes after Sunday, 5:00 PM IST.
+- Runtime: CPython and its standard library (PSF License). No third-party code.
+- Luhn and Verhoeff check-digit algorithms, implemented from their public definitions.
+- SQLite [transactions](https://www.sqlite.org/lang_transaction.html) and
+  [WAL](https://www.sqlite.org/wal.html).
+- Python [`re`](https://docs.python.org/3/library/re.html) has no match timeout,
+  hence the text-length caps and nested-quantifier rejection.
