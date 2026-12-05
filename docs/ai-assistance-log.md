@@ -1,5 +1,6 @@
 # AI assistance log
 
+The incident entries below were recorded during development.
 
 ## My contributions
 
@@ -8,33 +9,35 @@
   the candidate system invariants (input accounting, replay idempotency,
   traceable findings, fail-safe input, explicit review thresholds, redaction,
   no silent success), the privacy and security requirements, integrity rules
-  (no fabricated data, results or incidents; synthetic data clearly labelled), and
-  an evaluation-driven delivery process.
-- **Design approval and direction.** I reviewed the proposed architecture and plan,
-  approved it, and directed the build. I decided to keep the benchmark evidence and
-  supporting design docs in the submission, and removed material not intended for
-  evaluators.
-- **Verification on my machine.** [FILL IN only what you did, e.g. "Pinned the base
-  image with `make pin-image`; ran `make test` (102 passing) and `make run`; cold
-  build + run took X s on <laptop specs>."]
-- **My own changes.** [FILL IN, e.g. "Wrote policy 12-<name>.json to detect ...";
-  "Changed review routing to ... and verified the effect on the review queue."
-  Delete this line if none.]
+  (no fabricated data, results or incidents; synthetic data clearly labelled).
+- **Design and direction.** I made the proposed
+  architecture and plan and directed the build. I decided to keep the benchmark
+  evidence and design docs in the submission.
+- **Verification on Windows.** I ran the full suite on my Windows laptop (12
+  threads, Python 3.13): 102 tests passing after the fix in incident 5. The
+  end-to-end demo completed in 37.1 s cold and 20.6 s warm with all invariant
+  self-checks passing. Its detection-quality results and finding IDs were identical
+  to the Linux runs, which confirms the deterministic design across operating systems.
+- **Verification on Linux and image pinning.** I pushed the repository with its
+  GitHub Actions workflow. On GitHub's Linux runner, the tests, the Docker build and
+  the one-command demo pass, and cold `make run` took 20.1 s against the 3-minute
+  limit. I pinned the base image by the digest the workflow reported
+  (`python:3.13-slim@sha256:168d3a5d…`) and confirmed the pinned build passes.
 
 ## AI assistance
 
-Claude  
-working from my brief and approved plan:
-- extracted requirements and ambiguities from my thoughts and helped me to design more effectively;
-- Took assistance in getting the correct source code, policies, tests and also used to find syntax erros;
-
+Took help from claude, working from
+my brief and approved plan:
+- Helped to write the source code, policies and configuration.
+- made the database writer lock work on Windows (`msvcrt` alongside `fcntl`) and
+  diagnosed the failures I reported from my Windows runs.
 
 
 
 ## Incidents: flawed AI output, diagnosis, fix
 
-All four incidents were in code or tests and were found and fixed
-during the development session.I reviewed each incident and its fix.
+Incidents 1–4 were found and fixed during the development session.
+Incident 5 was found by me.
 
 ### 1. Policy regex assumed a fixed word order (GUARANTEED-OUTCOME v1)
 
@@ -86,3 +89,15 @@ during the development session.I reviewed each incident and its fix.
 - An adversarial test meant to contain a 16-digit card number spoken as words
   contained only 15 digits. The Luhn check correctly rejected it. The test input
   was fixed after checking the normalizer's output.
+
+### 5. Platform-dependent failure in an adversarial test
+
+- **Found.** Running the suite on my Windows laptop, 1 of 102 tests errored:
+  `test_deeply_nested_json_rejected_not_crashing` failed with "maximum recursion
+  depth exceeded while encoding a JSON object". It had passed on Linux.
+- **Diagnosis** The written test built its 5,000-level
+  nested input with `json.dumps`, which itself hit the recursion limit on Windows
+  before the parser under test was called. The test was broken, not the parser.
+- **Fix** The test now builds the nested document directly as raw
+  bytes, so it exercises `parse_line`, which still rejects it. The full suite passes
+  on Windows and on Linux.

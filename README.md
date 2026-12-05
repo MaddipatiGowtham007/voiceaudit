@@ -100,7 +100,7 @@ Details: [docs/architecture.md](docs/architecture.md) · decisions: [docs/decisi
 ├── config/policies/*.json       11 synthetic example policies
 ├── data/sample/                 50 sample calls + labels, plain-text transcript example
 ├── docs/                        architecture, invariants, input schema, privacy,
-│                                benchmarks (+ raw JSON), decisions, defense guide, AI log
+│                                benchmarks (+ raw JSON), decisions, AI log
 ├── scripts/                     mutation_smoke.py, pin_base_image.sh
 ├── src/voiceaudit/              ingest, normalize, pii, policy, detectors/, engine, route,
 │                                pipeline, worker, store, review, report, obs,
