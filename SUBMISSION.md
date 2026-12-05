@@ -2,7 +2,7 @@
 **Candidate Name:** Maddipati Gowtham
 **Institution & Roll Identifier:** Vellore Institue of Technology-Amaravati , 23BCE8004
 **GitHub Repository Link:** https://github.com/MaddipatiGowtham007/voiceaudit.git
-**Target Commit Hash:** [SHA]
+**Target Commit Hash:** e29a7bd250548598d45acee44a90a96804be4b1f
 
 ## 1. Problem Definition
 Audit about 100k voice-agent calls/day against safety and compliance policies. Transcripts cannot prove an agent safe, so the audit itself must be trustworthy: complete, traceable, private, never silently wrong.
